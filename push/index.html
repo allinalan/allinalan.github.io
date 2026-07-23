@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="PUSH">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<title>PUSH Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#faf8f4;
+    --card:#ffffff;
+    --ink:#14120f;
+    --mute:#8c877d;
+    --line:#e6e1d7;
+    --soft:#f1ede5;
+    --red:#d6362b;
+    --green:#1f8a4c;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --paper:#141311;
+      --card:#1e1c19;
+      --ink:#f2ede4;
+      --mute:#8f897d;
+      --line:#302d28;
+      --soft:#25221e;
+      --red:#ff6a4d;
+      --green:#4cc079;
+    }
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',system-ui,sans-serif;
+    font-variant-numeric:tabular-nums;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    padding-bottom:60px;
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:0 18px}
+
+  header{
+    padding:18px 0 0;
+    display:flex;justify-content:space-between;align-items:center;
+    font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  }
+  header .left i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--red);margin-right:7px;font-style:normal}
+  header .right{color:var(--mute);font-weight:500;letter-spacing:.04em;text-transform:none;display:flex;align-items:center;gap:10px}
+  header .right b{color:var(--ink);font-weight:600}
+  .gear{cursor:pointer;color:var(--mute);font-size:15px;background:none;border:none;padding:4px;-webkit-tap-highlight-color:transparent;font-family:inherit}
+
+  /* hero */
+  .hero{padding:38px 0 8px;text-align:center}
+  .hero .eyebrow{font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+  .hero .big{
+    font-size:clamp(54px,16vw,84px);
+    font-weight:800;letter-spacing:-.035em;line-height:1.05;
+    margin:8px 0 6px;
+    word-break:keep-all;
+  }
+  .hero .under{font-size:13px;color:var(--mute);line-height:1.8}
+  .hero .under b{color:var(--ink);font-weight:600}
+  .hero .under .red{color:var(--red);font-weight:700;font-size:14.5px}
+  .hero .under .dot{margin:0 7px;color:var(--line)}
+
+  /* progress */
+  .progress{margin:26px 0 6px}
+  .track{height:5px;background:var(--soft);border-radius:3px;overflow:hidden}
+  .fill{height:100%;background:var(--red);border-radius:3px;transition:width .5s ease}
+  .plabels{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:8px}
+  .plabels b{color:var(--ink);font-weight:600}
+
+  .coach{margin:20px auto 0;max-width:440px;text-align:center;font-size:13.5px;line-height:1.55;color:var(--mute)}
+  .coach b{color:var(--ink);font-weight:600}
+
+  h2{
+    font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);
+    margin:36px 0 12px;
+  }
+
+  /* engines */
+  .engine{
+    display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+    padding:13px 0;border-bottom:1px solid var(--line);
+  }
+  .engine:first-of-type{border-top:1px solid var(--line)}
+  .engine .nm{font-size:14px;font-weight:600;min-width:0;padding-right:4px}
+  .engine .nm small{display:block;font-size:11.5px;color:var(--mute);font-weight:400;margin-top:2px}
+  .engine .amt{text-align:right;white-space:nowrap}
+  .engine .amt .cpo{font-size:16px;font-weight:800;letter-spacing:-.01em}
+
+  .strip{margin-top:14px;font-size:12.5px;color:var(--mute);text-align:center}
+  .strip b{color:var(--ink);font-weight:600}
+  .strip .dot{margin:0 8px;color:var(--line)}
+
+  /* chart */
+  .chartbox{margin-top:4px;overflow-x:hidden}
+  .chartbox svg{display:block}
+
+  /* details sections */
+  details{border-top:1px solid var(--line);margin-top:24px}
+  details:last-of-type{border-bottom:1px solid var(--line)}
+  summary{
+    list-style:none;cursor:pointer;padding:16px 0;
+    display:flex;justify-content:space-between;align-items:center;
+    font-size:13px;font-weight:600;
+    -webkit-tap-highlight-color:transparent;
+  }
+  summary::-webkit-details-marker{display:none}
+  summary .arrow{color:var(--mute);transition:transform .2s;font-weight:400}
+  details[open] summary .arrow{transform:rotate(90deg)}
+  summary:active{opacity:.6}
+
+  /* form */
+  .frow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+  .frow.one{grid-template-columns:1fr}
+  label{display:block;font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:5px}
+  input[type=date],input[type=number],input[type=text]{
+    width:100%;background:var(--card);border:1px solid var(--line);border-radius:6px;
+    color:var(--ink);font-family:'Inter',sans-serif;font-size:16px;padding:11px 12px;
+    appearance:none;-webkit-appearance:none;
+    color-scheme:light dark;
+  }
+  input:focus{outline:2px solid var(--red);outline-offset:-1px}
+  .check{display:flex;align-items:center;gap:8px;font-size:14px;padding:8px 0}
+  .check input{width:19px;height:19px;accent-color:var(--red)}
+  .subhead{font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--red);margin:18px 0 10px}
+  .btn{
+    width:100%;padding:15px;border:none;border-radius:6px;cursor:pointer;
+    font-family:'Inter',sans-serif;font-size:15px;font-weight:600;
+    background:var(--ink);color:var(--paper);
+    -webkit-tap-highlight-color:transparent;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn.ghost{background:transparent;color:var(--mute);border:1px solid var(--line);margin-top:8px;font-weight:500}
+  .btn.danger{background:transparent;color:var(--red);border:1px solid var(--red);margin-top:8px;font-weight:500}
+  .savedmsg{font-size:12.5px;color:var(--green);text-align:center;margin-top:12px;min-height:16px}
+  .errmsg{color:var(--red)}
+
+  /* setup */
+  .setup h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:34px 0 6px}
+  .setup .sub{font-size:13.5px;color:var(--mute);line-height:1.6;margin-bottom:26px}
+  .daygrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:8px 0 4px}
+  .daychip{
+    padding:9px 0;text-align:center;font-size:12px;font-weight:600;border-radius:6px;
+    background:var(--card);border:1px solid var(--line);cursor:pointer;
+    -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;
+  }
+  .daychip small{display:block;font-size:8.5px;font-weight:500;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+  .daychip.offsel{background:var(--soft);border-color:var(--line);color:var(--mute);text-decoration:line-through}
+  .gridhint{font-size:11.5px;color:var(--mute);margin-bottom:14px}
+  .engrow{display:flex;gap:8px;margin-bottom:8px;align-items:center}
+  .engrow input{flex:1}
+  .engrow .rm{
+    flex:0 0 auto;width:40px;height:40px;border-radius:6px;border:1px solid var(--line);
+    background:var(--card);color:var(--mute);font-size:17px;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .addeng{
+    background:none;border:1px dashed var(--line);border-radius:6px;width:100%;
+    padding:11px;color:var(--mute);font-family:'Inter',sans-serif;font-size:13.5px;font-weight:500;
+    cursor:pointer;margin-bottom:4px;-webkit-tap-highlight-color:transparent;
+  }
+  .setupstat{font-size:13px;color:var(--mute);margin:14px 0 20px;text-align:center}
+  .setupstat b{color:var(--ink)}
+
+  /* table */
+  .tablewrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);padding:6px 5px;border-bottom:1px solid var(--line)}
+  td{padding:11px 5px;border-bottom:1px solid var(--line);vertical-align:top}
+  td.r,th.r{text-align:right}
+  tr.off td{color:var(--mute)}
+  tr.clickable{cursor:pointer;-webkit-tap-highlight-color:transparent}
+  tr.clickable:active{background:var(--soft)}
+  .tag{display:inline-block;font-size:9.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--red);margin-top:3px}
+  .tag.gray{color:var(--mute)}
+  .note{display:block;font-size:11px;color:var(--mute);margin-top:3px}
+
+  footer{margin-top:38px;text-align:center;font-size:11px;color:var(--mute);line-height:1.7}
+  footer a{color:var(--mute);text-decoration:underline}
+
+  .hidden{display:none !important}
+
+  @media (prefers-reduced-motion: reduce){
+    .fill{transition:none}
+    summary .arrow{transition:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ SETUP ============ -->
+<div class="wrap setup hidden" id="setupView">
+  <header>
+    <div class="left"><i></i>PUSH TRACKER</div>
+    <div class="right" id="setupHdrRight"></div>
+  </header>
+  <h1 id="setupTitle">Set up your push.</h1>
+  <div class="sub" id="setupSub">Name it, put a number on it, pick your days, and choose the engines that will get you there. Everything can be changed later.</div>
+
+  <div class="frow">
+    <div><label for="sName">Push name</label><input type="text" id="sName" placeholder="e.g. PUSH '26" maxlength="24"></div>
+    <div><label for="sGoal">Goal ($)</label><input type="number" id="sGoal" min="1" inputmode="numeric" placeholder="10000"></div>
+  </div>
+  <div class="frow">
+    <div><label for="sStart">First day</label><input type="date" id="sStart"></div>
+    <div><label for="sEnd">Last day</label><input type="date" id="sEnd"></div>
+  </div>
+
+  <div class="subhead">Days off</div>
+  <div class="gridhint">Tap any date you're not working. Crossed-out days don't count toward your daily number.</div>
+  <div class="daygrid" id="dayGrid"></div>
+  <div class="setupstat" id="setupStat"></div>
+
+  <div class="subhead">Engines</div>
+  <div class="gridhint">The ways you sell — appointments, shows, online, whatever you run. You'll log orders and CPO for each one every day.</div>
+  <div id="engList"></div>
+  <button class="addeng" id="addEngBtn">+ Add engine</button>
+
+  <div class="check" style="margin-top:14px"><input type="checkbox" id="sAppts" checked><span>Track appointments (booked / completed, show &amp; close rates)</span></div>
+
+  <button class="btn" id="setupSaveBtn" style="margin-top:18px">Start the push</button>
+  <button class="btn ghost hidden" id="setupCancelBtn">Cancel — back to dashboard</button>
+  <button class="btn danger hidden" id="resetBtn">Reset everything (deletes all logged days)</button>
+  <div class="savedmsg" id="setupMsg"></div>
+
+  <footer>
+    Built by All in Alan<br>
+    <a href="#" id="restoreLink">Restore from a backup file</a>
+    <input type="file" id="restoreFile" accept="application/json,.json" class="hidden">
+  </footer>
+</div>
+
+<!-- ============ DASHBOARD ============ -->
+<div class="wrap hidden" id="dashView">
+
+  <header>
+    <div class="left"><i></i><span id="hdrName">PUSH</span></div>
+    <div class="right"><span><b id="hdrDays">—</b> working days left</span><button class="gear" id="gearBtn" aria-label="Settings">⚙︎</button></div>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">Total CPO</div>
+    <div class="big" id="totalBig">$—</div>
+    <div class="under">
+      <span class="red" id="neededSub">need $—/day</span>
+      <span class="dot">·</span>
+      pace <b id="paceSub">$—</b>/day
+    </div>
+  </section>
+
+  <section class="progress">
+    <div class="track"><div class="fill" id="barFill" style="width:0%"></div></div>
+    <div class="plabels">
+      <span><b id="barPct">0%</b> of <span id="goalLbl">goal</span></span>
+      <span><b id="remainCpo">$—</b> to go</span>
+    </div>
+  </section>
+
+  <div class="coach" id="coachLine"></div>
+
+  <h2>Engines</h2>
+  <div id="engines"></div>
+  <div class="strip" id="apptStrip"></div>
+
+  <h2>Daily CPO</h2>
+  <div class="chartbox" id="chart"></div>
+
+  <details id="logDetails">
+    <summary>Log today <span class="arrow">›</span></summary>
+    <div style="padding:4px 0 20px">
+      <div class="frow">
+        <div><label for="fDate">Date</label><input type="date" id="fDate"></div>
+        <div style="display:flex;align-items:flex-end"><div class="check"><input type="checkbox" id="fOff"><span>Day off</span></div></div>
+      </div>
+      <div class="frow" id="apptRow">
+        <div><label for="fBooked">Appts booked</label><input type="number" id="fBooked" min="0" inputmode="numeric" placeholder="0"></div>
+        <div><label for="fCompleted">Appts completed</label><input type="number" id="fCompleted" min="0" inputmode="numeric" placeholder="0"></div>
+      </div>
+
+      <div id="engineFields"></div>
+
+      <div class="frow one" style="margin-top:14px">
+        <div><label for="fNote">Note (optional)</label><input type="text" id="fNote" placeholder=""></div>
+      </div>
+
+      <button class="btn" id="saveBtn">Save day</button>
+      <button class="btn ghost" id="clearBtn">Clear form</button>
+      <div class="savedmsg" id="saveMsg"></div>
+    </div>
+  </details>
+
+  <details>
+    <summary>Day by day <span class="arrow">›</span></summary>
+    <div style="padding:0 0 16px">
+      <div class="tablewrap">
+      <table>
+        <thead><tr><th>Date</th><th class="r" id="thAppts">Appts</th><th class="r">Orders</th><th class="r">CPO</th></tr></thead>
+        <tbody id="logBody"></tbody>
+      </table>
+      </div>
+      <div style="font-size:11px;color:var(--mute);margin-top:10px">Tap a row to edit it.</div>
+    </div>
+  </details>
+
+  <footer>
+    The number resets every night. Beat it or it grows.<br>
+    <a href="#" id="backupLink">Download backup</a> · <a href="#" id="shareLink">Share this app</a><br>
+    Built by All in Alan
+  </footer>
+</div>
+
+<script>
+const KEY = 'pushtracker_v1';
+const DEFAULT_ENGINES = ['Service calls','Events / shows','Marketing'];
+
+let DATA = null;          // {config:{name,goal,start,end,offDays:[],engines:[{id,name}],trackAppts}, days:{}, setupDone}
+let setupOff = new Set(); // working state for setup day grid
+let setupEngines = [];    // working state for setup engine list [{id,name}]
+
+const $ = id => document.getElementById(id);
+const fmt$ = n => '$' + Math.round(n).toLocaleString('en-US');
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+function todayStr(){
+  const t = new Date();
+  return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+}
+function* dateRange(a,b){
+  let cur = new Date(a+'T12:00:00');
+  const end = new Date(b+'T12:00:00');
+  while(cur<=end){
+    yield cur.toISOString().slice(0,10);
+    cur.setDate(cur.getDate()+1);
+  }
+}
+function shortDate(s){
+  return new Date(s+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'numeric',day:'numeric'});
+}
+function cornerDate(s){
+  return new Date(s+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}).toUpperCase();
+}
+function slug(name, taken){
+  let base = name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'engine';
+  let s = base, i = 2;
+  while(taken.has(s)){ s = base+'-'+(i++); }
+  return s;
+}
+
+function dayCPO(d){ let t=0; for(const k in (d.e||{})) t += d.e[k].c||0; return t; }
+function dayOrders(d){ let t=0; for(const k in (d.e||{})) t += d.e[k].o||0; return t; }
+
+function loadData(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){ DATA = JSON.parse(raw); return; }
+  }catch(e){}
+  DATA = { setupDone:false, config:null, days:{} };
+}
+function saveData(msgEl){
+  try{
+    localStorage.setItem(KEY, JSON.stringify(DATA));
+    return true;
+  }catch(e){
+    if(msgEl){ msgEl.textContent = 'Save failed — storage unavailable on this device.'; msgEl.classList.add('errmsg'); }
+    return false;
+  }
+}
+function backupData(){
+  const blob = new Blob([JSON.stringify(DATA, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  const nm = (DATA.config && DATA.config.name ? DATA.config.name.toLowerCase().replace(/[^a-z0-9]+/g,'-') : 'push');
+  a.download = nm + '-backup-' + todayStr() + '.json';
+  a.click();
+}
+
+/* ============ SETUP ============ */
+
+function openSetup(editing){
+  $('dashView').classList.add('hidden');
+  $('setupView').classList.remove('hidden');
+  const c = DATA.config;
+  if(editing && c){
+    $('setupTitle').textContent = 'Edit your push.';
+    $('setupSub').textContent = 'Change anything — your logged days are safe.';
+    $('setupSaveBtn').textContent = 'Save changes';
+    $('setupCancelBtn').classList.remove('hidden');
+    $('resetBtn').classList.remove('hidden');
+    $('sName').value = c.name;
+    $('sGoal').value = c.goal;
+    $('sStart').value = c.start;
+    $('sEnd').value = c.end;
+    $('sAppts').checked = !!c.trackAppts;
+    setupOff = new Set(c.offDays);
+    setupEngines = c.engines.map(e=>({id:e.id, name:e.name}));
+  } else {
+    $('setupTitle').textContent = 'Set up your push.';
+    $('setupSaveBtn').textContent = 'Start the push';
+    $('setupCancelBtn').classList.add('hidden');
+    $('resetBtn').classList.add('hidden');
+    if(setupEngines.length===0){
+      const taken = new Set();
+      setupEngines = DEFAULT_ENGINES.map(n=>{ const id=slug(n,taken); taken.add(id); return {id, name:n}; });
+    }
+  }
+  renderDayGrid();
+  renderEngList();
+  $('setupMsg').textContent='';
+  $('setupMsg').classList.remove('errmsg');
+}
+
+function renderDayGrid(){
+  const a = $('sStart').value, b = $('sEnd').value;
+  const grid = $('dayGrid'), stat = $('setupStat');
+  if(!a || !b || b < a){ grid.innerHTML=''; stat.textContent = 'Pick your first and last day to lay out the calendar.'; return; }
+  const all = [...dateRange(a,b)];
+  if(all.length > 92){ grid.innerHTML=''; stat.textContent = 'That range is over 92 days — pick a tighter push.'; return; }
+  let html = '';
+  for(const ds of all){
+    const d = new Date(ds+'T12:00:00');
+    const wd = d.toLocaleDateString('en-US',{weekday:'short'});
+    html += '<div class="daychip'+(setupOff.has(ds)?' offsel':'')+'" data-ds="'+ds+'"><small>'+wd+'</small>'+d.getDate()+'</div>';
+  }
+  grid.innerHTML = html;
+  grid.querySelectorAll('.daychip').forEach(ch=>{
+    ch.addEventListener('click',()=>{
+      const ds = ch.dataset.ds;
+      if(setupOff.has(ds)) setupOff.delete(ds); else setupOff.add(ds);
+      renderDayGrid();
+    });
+  });
+  const working = all.filter(ds=>!setupOff.has(ds)).length;
+  const goal = parseFloat($('sGoal').value);
+  let line = '<b>'+working+'</b> working days · <b>'+setupOff.size+'</b> off';
+  if(!isNaN(goal) && goal>0 && working>0) line += ' · that’s <b>'+fmt$(goal/working)+'/day</b>';
+  stat.innerHTML = line;
+}
+
+function renderEngList(){
+  let html = '';
+  setupEngines.forEach((e,i)=>{
+    html += '<div class="engrow"><input type="text" value="'+esc(e.name)+'" data-i="'+i+'" maxlength="30" placeholder="Engine name">'+
+      '<button class="rm" data-i="'+i+'" aria-label="Remove">×</button></div>';
+  });
+  $('engList').innerHTML = html;
+  $('engList').querySelectorAll('input').forEach(inp=>{
+    inp.addEventListener('input',()=>{ setupEngines[+inp.dataset.i].name = inp.value; });
+  });
+  $('engList').querySelectorAll('.rm').forEach(btn=>{
+    btn.addEventListener('click',()=>{ setupEngines.splice(+btn.dataset.i,1); renderEngList(); });
+  });
+}
+
+function saveSetup(){
+  const msg = $('setupMsg');
+  msg.classList.add('errmsg');
+  const name = $('sName').value.trim() || 'PUSH';
+  const goal = parseFloat($('sGoal').value);
+  const start = $('sStart').value, end = $('sEnd').value;
+  if(isNaN(goal) || goal<=0){ msg.textContent='Put a real number on the goal.'; return; }
+  if(!start || !end){ msg.textContent='Pick your first and last day.'; return; }
+  if(end < start){ msg.textContent='Last day is before first day.'; return; }
+  if([...dateRange(start,end)].length > 92){ msg.textContent='Range is over 92 days — tighten it up.'; return; }
+  const engines = [];
+  const taken = new Set();
+  for(const e of setupEngines){
+    const nm = e.name.trim();
+    if(!nm) continue;
+    let id = e.id;
+    if(!id || taken.has(id)) id = slug(nm, taken);
+    taken.add(id);
+    engines.push({id, name:nm});
+  }
+  if(engines.length===0){ msg.textContent='You need at least one engine.'; return; }
+  const inRange = new Set([...dateRange(start,end)]);
+  DATA.config = {
+    name, goal, start, end,
+    offDays: [...setupOff].filter(ds=>inRange.has(ds)),
+    engines,
+    trackAppts: $('sAppts').checked
+  };
+  DATA.setupDone = true;
+  msg.classList.remove('errmsg');
+  if(saveData(msg)) openDash();
+}
+
+/* ============ DASHBOARD ============ */
+
+function openDash(){
+  $('setupView').classList.add('hidden');
+  $('dashView').classList.remove('hidden');
+  buildEngineFields();
+  clearForm();
+  render();
+}
+
+function buildEngineFields(){
+  const c = DATA.config;
+  let html = '';
+  for(const e of c.engines){
+    html += '<div class="subhead">'+esc(e.name)+'</div>'+
+      '<div class="frow">'+
+      '<div><label for="f_o_'+e.id+'">Orders</label><input type="number" id="f_o_'+e.id+'" min="0" inputmode="numeric" placeholder="0"></div>'+
+      '<div><label for="f_c_'+e.id+'">CPO ($)</label><input type="number" id="f_c_'+e.id+'" min="0" inputmode="numeric" placeholder="0"></div>'+
+      '</div>';
+  }
+  $('engineFields').innerHTML = html;
+  $('apptRow').classList.toggle('hidden', !c.trackAppts);
+  $('thAppts').classList.toggle('hidden', !c.trackAppts);
+  $('fDate').min = c.start;
+  $('fDate').max = c.end;
+}
+
+function compute(){
+  const c = DATA.config, days = DATA.days;
+  const offSet = new Set(c.offDays);
+  let totalCPO=0, totalOrders=0, booked=0, completed=0, workedDays=0;
+  const perEng = {};
+  for(const e of c.engines) perEng[e.id] = {o:0,c:0};
+  let firstEngOrders = 0;
+  for(const k of Object.keys(days)){
+    const d = days[k];
+    totalCPO += dayCPO(d); totalOrders += dayOrders(d);
+    for(const id in (d.e||{})){
+      if(perEng[id]){ perEng[id].o += d.e[id].o||0; perEng[id].c += d.e[id].c||0; }
+    }
+    if(d.booked!=null) booked += d.booked;
+    if(d.completed!=null) completed += d.completed;
+    if(!d.off) workedDays++;
+  }
+  if(c.engines.length>0) firstEngOrders = perEng[c.engines[0].id].o;
+  const today = todayStr();
+  let daysLeft=0;
+  for(const ds of dateRange(c.start, c.end)){
+    if(ds < today) continue;
+    if(offSet.has(ds)) continue;
+    if(days[ds]) continue;
+    daysLeft++;
+  }
+  const remaining = Math.max(c.goal-totalCPO,0);
+  const needed = daysLeft>0 ? remaining/daysLeft : remaining;
+  const pace = workedDays>0 ? totalCPO/workedDays : 0;
+  return {totalCPO,totalOrders,booked,completed,workedDays,daysLeft,remaining,needed,pace,perEng,firstEngOrders};
+}
+
+function goalShort(g){
+  if(g>=1000 && g%1000===0) return '$'+(g/1000)+'K';
+  return fmt$(g);
+}
+
+function render(){
+  const c = DATA.config;
+  const s = compute();
+
+  $('hdrName').textContent = c.name;
+  $('hdrDays').textContent = s.daysLeft;
+  $('totalBig').textContent = fmt$(s.totalCPO);
+  $('neededSub').textContent = 'need '+fmt$(s.needed)+'/day';
+  $('paceSub').textContent = fmt$(s.pace);
+  $('remainCpo').textContent = fmt$(s.remaining);
+  $('goalLbl').textContent = goalShort(c.goal);
+  const pct = Math.min(s.totalCPO/c.goal*100,100);
+  $('barFill').style.width = pct+'%';
+  $('barPct').textContent = pct.toFixed(1)+'%';
+
+  const gap = s.pace - s.needed;
+  const coach = $('coachLine');
+  const logged = Object.keys(DATA.days).length;
+  if(logged===0){
+    coach.innerHTML = '<b>Day one.</b> '+fmt$(s.needed)+'/day gets it done. Log tonight no matter what the number is.';
+  } else if(s.remaining<=0){
+    coach.innerHTML = '<b>'+goalShort(c.goal)+' shipped. Push won.</b> The standard doesn’t stop — finish every remaining day at full pace.';
+  } else if(gap>=0){
+    coach.innerHTML = 'Ahead of pace by <b>'+fmt$(gap)+'/day</b>. Don’t protect the lead — press it.';
+  } else {
+    coach.innerHTML = '<b>'+fmt$(Math.abs(gap))+'/day</b> short of the number. What closes that gap tomorrow?';
+  }
+
+  let eng = '';
+  for(const e of c.engines){
+    const p = s.perEng[e.id];
+    const avg = p.o>0 ? ' · '+fmt$(p.c/p.o)+' avg order' : '';
+    eng += '<div class="engine"><div class="nm">'+esc(e.name)+'<small>'+p.o+' order'+(p.o===1?'':'s')+avg+'</small></div>'+
+      '<div class="amt"><div class="cpo">'+fmt$(p.c)+'</div></div></div>';
+  }
+  $('engines').innerHTML = eng;
+
+  if(c.trackAppts){
+    const showRate = s.booked>0 ? (s.completed/s.booked*100) : 0;
+    const closeRate = s.completed>0 ? (s.firstEngOrders/s.completed*100) : 0;
+    $('apptStrip').innerHTML =
+      'Appts <b>'+s.completed+'/'+s.booked+'</b><span class="dot">·</span>'+
+      'Show <b>'+showRate.toFixed(0)+'%</b><span class="dot">·</span>'+
+      'Close <b>'+closeRate.toFixed(0)+'%</b>';
+    $('apptStrip').classList.remove('hidden');
+  } else {
+    $('apptStrip').classList.add('hidden');
+  }
+
+  renderChart(s);
+  renderLog();
+}
+
+function renderChart(s){
+  const c = DATA.config;
+  const offSet = new Set(c.offDays);
+  const all = [...dateRange(c.start,c.end)];
+  const W = 360, H = 158, padL=4, padB=24, padT=18;
+  const bw = (W-padL*2)/all.length;
+  const maxVal = Math.max(s.needed, ...all.map(ds=>DATA.days[ds]?dayCPO(DATA.days[ds]):0), 100)*1.12;
+  const y = v => padT + (H-padB-padT)*(1 - v/maxVal);
+  const labelStep = Math.max(1, Math.ceil(all.length/14));
+  const showValues = all.length <= 26;
+  let bars='', labels='';
+  all.forEach((ds,i)=>{
+    const x = padL + i*bw;
+    const d = DATA.days[ds];
+    const isOff = offSet.has(ds) || (d&&d.off);
+    if(d && dayCPO(d)>0){
+      const v = dayCPO(d);
+      bars += '<rect x="'+(x+1.5).toFixed(1)+'" y="'+y(v).toFixed(1)+'" width="'+Math.max(bw-3,1.5).toFixed(1)+'" height="'+(H-padB-y(v)).toFixed(1)+'" rx="2" fill="var(--ink)"/>';
+      if(showValues) bars += '<text x="'+(x+bw/2).toFixed(1)+'" y="'+(y(v)-5).toFixed(1)+'" text-anchor="middle" font-size="8.2" font-weight="600" fill="var(--ink)" font-family="Inter">'+(v>=1000?(v/1000).toFixed(1)+'k':Math.round(v))+'</text>';
+    } else if(isOff){
+      bars += '<rect x="'+(x+1.5).toFixed(1)+'" y="'+(H-padB-10).toFixed(1)+'" width="'+Math.max(bw-3,1.5).toFixed(1)+'" height="10" rx="2" fill="var(--line)"/>';
+    } else if(!d){
+      bars += '<rect x="'+(x+1.5).toFixed(1)+'" y="'+(H-padB-3).toFixed(1)+'" width="'+Math.max(bw-3,1.5).toFixed(1)+'" height="3" rx="1.5" fill="var(--line)"/>';
+    }
+    const dnum = ds.slice(8).replace(/^0/,'');
+    if(i%labelStep===0 || i===all.length-1){
+      labels += '<text x="'+(x+bw/2).toFixed(1)+'" y="'+(H-padB+13)+'" text-anchor="middle" font-size="8.5" fill="var(--mute)" font-family="Inter">'+dnum+'</text>';
+    }
+  });
+  const ny = y(s.needed).toFixed(1);
+  const needLine = s.remaining>0
+    ? '<line x1="'+padL+'" y1="'+ny+'" x2="'+(W-padL)+'" y2="'+ny+'" stroke="var(--red)" stroke-width="1.2" stroke-dasharray="4 4"/>'+
+      '<text x="'+(W-padL)+'" y="'+(+ny-5).toFixed(1)+'" text-anchor="end" font-size="9.5" font-weight="600" fill="var(--red)" font-family="Inter">need '+(s.needed>=1000?(s.needed/1000).toFixed(1)+'k':Math.round(s.needed))+'</text>'
+    : '';
+  $('chart').innerHTML = '<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Daily CPO chart">'+bars+needLine+labels+
+    '<text x="'+padL+'" y="'+(H-1)+'" font-size="8.5" fill="var(--mute)" font-family="Inter">'+cornerDate(c.start)+'</text>'+
+    '<text x="'+(W-padL)+'" y="'+(H-1)+'" text-anchor="end" font-size="8.5" fill="var(--mute)" font-family="Inter">'+cornerDate(c.end)+'</text></svg>';
+}
+
+function renderLog(){
+  const c = DATA.config;
+  const keys = Object.keys(DATA.days).sort().reverse();
+  let rows='';
+  for(const k of keys){
+    const d = DATA.days[k];
+    const appts = (d.completed!=null||d.booked!=null) ? (d.completed??0)+'/'+(d.booked??0) : '—';
+    let tags='';
+    for(const e of c.engines){
+      if(d.e && d.e[e.id] && (d.e[e.id].c||0)>0 && c.engines.length>1 && c.engines[0].id!==e.id){
+        tags += '<span class="tag">'+esc(e.name)+'</span> ';
+      }
+    }
+    const note = d.note ? '<span class="note">'+esc(d.note)+'</span>' : '';
+    rows += '<tr class="clickable'+(d.off?' off':'')+'" data-date="'+k+'">'+
+      '<td>'+shortDate(k)+(d.off?' <span class="tag gray">off</span>':'')+'<br>'+tags+note+'</td>'+
+      (c.trackAppts ? '<td class="r">'+appts+'</td>' : '<td class="r hidden"></td>')+
+      '<td class="r">'+dayOrders(d)+'</td>'+
+      '<td class="r">'+fmt$(dayCPO(d))+'</td></tr>';
+  }
+  $('logBody').innerHTML = rows || '<tr><td colspan="4" style="color:var(--mute)">No days logged yet. Tonight’s the first one.</td></tr>';
+  document.querySelectorAll('tr.clickable').forEach(tr=>{
+    tr.addEventListener('click',()=>fillForm(tr.dataset.date));
+  });
+}
+
+function fillForm(dateStr){
+  const c = DATA.config;
+  const d = DATA.days[dateStr];
+  $('logDetails').open = true;
+  $('fDate').value = dateStr;
+  if(!d){ return; }
+  $('fOff').checked = !!d.off;
+  $('fBooked').value = d.booked??'';
+  $('fCompleted').value = d.completed??'';
+  for(const e of c.engines){
+    $('f_o_'+e.id).value = (d.e && d.e[e.id] && d.e[e.id].o) || '';
+    $('f_c_'+e.id).value = (d.e && d.e[e.id] && d.e[e.id].c) || '';
+  }
+  $('fNote').value = d.note||'';
+  $('saveMsg').textContent = 'Editing '+shortDate(dateStr)+' — hit Save to update.';
+  $('saveMsg').classList.remove('errmsg');
+  $('fDate').scrollIntoView({behavior:'smooth',block:'center'});
+}
+
+function clearForm(){
+  const c = DATA.config;
+  $('fBooked').value=''; $('fCompleted').value=''; $('fNote').value='';
+  for(const e of c.engines){ $('f_o_'+e.id).value=''; $('f_c_'+e.id).value=''; }
+  $('fOff').checked=false;
+  const t = todayStr();
+  $('fDate').value = (t>=c.start && t<=c.end) ? t : (t<c.start ? c.start : c.end);
+  $('saveMsg').textContent='';
+  $('saveMsg').classList.remove('errmsg');
+}
+
+function onSave(){
+  const c = DATA.config;
+  const dateStr = $('fDate').value;
+  const msg = $('saveMsg');
+  if(!dateStr){ msg.textContent='Pick a date first.'; msg.classList.add('errmsg'); return; }
+  if(dateStr < c.start || dateStr > c.end){ msg.textContent='That date is outside your push ('+shortDate(c.start)+' – '+shortDate(c.end)+').'; msg.classList.add('errmsg'); return; }
+  const num = id => { const v = parseFloat($(id).value); return isNaN(v)?0:v; };
+  const e = {};
+  for(const en of c.engines){ e[en.id] = { o:num('f_o_'+en.id), c:num('f_c_'+en.id) }; }
+  const bookedRaw = $('fBooked').value, compRaw = $('fCompleted').value;
+  DATA.days[dateStr] = {
+    off: $('fOff').checked,
+    booked: (c.trackAppts && bookedRaw!=='') ? num('fBooked') : null,
+    completed: (c.trackAppts && compRaw!=='') ? num('fCompleted') : null,
+    e,
+    note: $('fNote').value.trim()
+  };
+  if(saveData(msg)){
+    msg.classList.remove('errmsg');
+    msg.textContent = shortDate(dateStr)+' saved.';
+    render();
+  }
+}
+
+/* ============ RESTORE / SHARE ============ */
+
+function restoreFromFile(file){
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const obj = JSON.parse(reader.result);
+      if(!obj || typeof obj!=='object' || !obj.config || !obj.days) throw new Error('bad');
+      DATA = obj;
+      DATA.setupDone = true;
+      if(saveData($('setupMsg'))){ openDash(); }
+    }catch(err){
+      $('setupMsg').textContent = 'That file doesn’t look like a PUSH backup.';
+      $('setupMsg').classList.add('errmsg');
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* ============ INIT ============ */
+
+(function(){
+  loadData();
+
+  $('sStart').addEventListener('change', renderDayGrid);
+  $('sEnd').addEventListener('change', renderDayGrid);
+  $('sGoal').addEventListener('input', renderDayGrid);
+  $('addEngBtn').addEventListener('click', ()=>{ setupEngines.push({id:null, name:''}); renderEngList(); });
+  $('setupSaveBtn').addEventListener('click', saveSetup);
+  $('setupCancelBtn').addEventListener('click', ()=>{ openDash(); });
+  $('resetBtn').addEventListener('click', ()=>{
+    if(confirm('Delete this push and every logged day? This cannot be undone.')){
+      DATA = { setupDone:false, config:null, days:{} };
+      setupOff = new Set(); setupEngines = [];
+      try{ localStorage.removeItem(KEY); }catch(e){}
+      openSetup(false);
+    }
+  });
+  $('restoreLink').addEventListener('click', e=>{ e.preventDefault(); $('restoreFile').click(); });
+  $('restoreFile').addEventListener('change', e=>{ if(e.target.files[0]) restoreFromFile(e.target.files[0]); });
+
+  $('gearBtn').addEventListener('click', ()=>openSetup(true));
+  $('saveBtn').addEventListener('click', onSave);
+  $('clearBtn').addEventListener('click', clearForm);
+  $('backupLink').addEventListener('click', e=>{e.preventDefault(); backupData();});
+  $('shareLink').addEventListener('click', e=>{
+    e.preventDefault();
+    const url = location.origin + location.pathname;
+    if(navigator.share){ navigator.share({title:'PUSH Tracker', url}); }
+    else if(navigator.clipboard){ navigator.clipboard.writeText(url); alert('Link copied.'); }
+  });
+
+  if(DATA.setupDone && DATA.config){ openDash(); }
+  else { openSetup(false); }
+})();
+</script>
+</body>
+</html>

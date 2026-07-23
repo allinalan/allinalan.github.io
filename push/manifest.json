@@ -1,0 +1,11 @@
+{
+  "name": "PUSH Tracker",
+  "short_name": "PUSH",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#faf8f4",
+  "theme_color": "#d6362b",
+  "icons": [
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
