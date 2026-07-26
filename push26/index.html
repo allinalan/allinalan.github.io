@@ -589,14 +589,9 @@ function renderLog(){
   for(const k of keys){
     const d = DATA.days[k];
     const appts = (d.completed!=null||d.booked!=null) ? (d.completed??0)+'/'+(d.booked??0) : '—';
-    let tags='';
-    if((d.ev.c||0)>0) tags += '<span class="tag">'+(d.ev.name||'event')+'</span> ';
-    if(((d.mk&&d.mk.c)||0)>0) tags += '<span class="tag">marketing</span> ';
-    if(((d.rr&&d.rr.c)||0)>0) tags += '<span class="tag">RoR</span> ';
-    if((d.po.c||0)>0) tags += '<span class="tag gray">portal</span>';
     const note = d.note ? '<span class="note">'+escapeHtml(d.note)+'</span>' : '';
     rows += '<tr class="clickable'+(d.off?' off':'')+'" data-date="'+k+'">'+
-      '<td>'+shortDate(k)+(d.off?' <span class="tag gray">off</span>':'')+'<br>'+tags+note+'</td>'+
+      '<td>'+shortDate(k)+(d.off?' <span class="tag gray">off</span>':'')+note+'</td>'+
       '<td class="r">'+appts+'</td>'+
       '<td class="r">'+dayOrders(d)+'</td>'+
       '<td class="r">'+fmt$(dayCPO(d))+'</td></tr>';
