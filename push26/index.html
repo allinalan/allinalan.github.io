@@ -177,13 +177,26 @@
   .hidden{display:none !important}
 
   /* tasks */
-  .addtask{display:flex;gap:8px;margin:4px 0 18px}
-  .addtask input{flex:1}
+  .addtask{display:grid;grid-template-columns:1fr auto;gap:8px;margin:4px 0 18px}
+  .addtask input[type=text]{grid-column:1 / -1}
+  .addtask input[type=date]{min-width:0}
   .addtask button{
-    flex:0 0 auto;padding:0 18px;border:none;border-radius:6px;cursor:pointer;
+    padding:0 22px;border:none;border-radius:6px;cursor:pointer;
     background:var(--ink);color:var(--paper);font-family:'Inter',sans-serif;
     font-size:14px;font-weight:600;-webkit-tap-highlight-color:transparent;
   }
+  .taskrow .body{flex:1;min-width:0}
+  .due{
+    display:inline-block;background:none;border:none;padding:0;margin-top:3px;cursor:pointer;
+    font-family:'Inter',sans-serif;font-size:10.5px;font-weight:600;
+    letter-spacing:.05em;text-transform:uppercase;color:var(--mute);
+    -webkit-tap-highlight-color:transparent;
+  }
+  .due.overdue{color:var(--red)}
+  .due.todaydue{color:var(--red)}
+  .taskrow.done .due{color:var(--mute);text-decoration:none}
+  .dueedit{margin-top:6px}
+  .dueedit input{padding:7px 10px;font-size:15px}
   .taskrow{
     display:flex;align-items:center;gap:12px;padding:13px 0;
     border-bottom:1px solid var(--line);
@@ -333,6 +346,7 @@
     <h2>SC2 Ongoing Task List</h2>
     <div class="addtask">
       <input type="text" id="newTask" placeholder="Add a task…" maxlength="140" enterkeyhint="done">
+      <input type="date" id="newTaskDue" aria-label="Due by (optional)">
       <button id="addTaskBtn">Add</button>
     </div>
     <div id="taskList"></div>
@@ -674,26 +688,39 @@ function loadTasks(){
 function saveTasks(){
   try{ localStorage.setItem(TASK_KEY, JSON.stringify(TASKS)); }catch(e){}
 }
+function dueLabel(t){
+  if(!t.due) return {text:'+ due date', cls:''};
+  const today = todayStr();
+  if(!t.done && t.due < today) return {text:'Overdue — was '+shortDate(t.due), cls:' overdue'};
+  if(!t.done && t.due === today) return {text:'Due today', cls:' todaydue'};
+  return {text:'Due '+shortDate(t.due), cls:''};
+}
 function renderTasks(){
   const open = TASKS.filter(t=>!t.done).length;
   const done = TASKS.length - open;
+  const overdue = TASKS.filter(t=>!t.done && t.due && t.due < todayStr()).length;
   $('taskCnt').textContent = TASKS.length ? '('+open+')' : '';
   let html = '';
   for(const t of TASKS){
+    const dl = dueLabel(t);
     html += '<div class="taskrow'+(t.done?' done':'')+'" data-id="'+t.id+'">'+
       '<input type="checkbox"'+(t.done?' checked':'')+' aria-label="Done">'+
-      '<div class="txt">'+escapeHtml(t.text)+'</div>'+
+      '<div class="body"><div class="txt">'+escapeHtml(t.text)+'</div>'+
+      '<button class="due'+dl.cls+'" aria-label="Set due date">'+dl.text+'</button></div>'+
       '<button class="del" aria-label="Delete">×</button></div>';
   }
   $('taskList').innerHTML = html || '<div class="taskempty">Nothing on the list yet.<br>Add the stuff that has to happen no matter what.</div>';
-  $('taskStat').innerHTML = TASKS.length ? '<b>'+done+'</b> done · <b>'+open+'</b> open' : '';
+  $('taskStat').innerHTML = TASKS.length
+    ? '<b>'+done+'</b> done · <b>'+open+'</b> open'+(overdue>0?' · <b style="color:var(--red)">'+overdue+' overdue</b>':'')
+    : '';
   $('clearDoneBtn').classList.toggle('hidden', done===0);
   $('taskList').querySelectorAll('.taskrow').forEach(row=>{
     const id = +row.dataset.id;
-    row.querySelector('input').addEventListener('change', ()=>{
+    row.querySelector('input[type=checkbox]').addEventListener('change', ()=>{
       const t = TASKS.find(x=>x.id===id);
       if(t){ t.done = !t.done; saveTasks(); renderTasks(); }
     });
+    row.querySelector('.due').addEventListener('click', ()=>editDue(row, id));
     row.querySelector('.del').addEventListener('click', ()=>{
       const t = TASKS.find(x=>x.id===id);
       if(t && (!t.text || t.done || confirm('Delete this task?\n\n'+t.text))){
@@ -702,13 +729,36 @@ function renderTasks(){
     });
   });
 }
+function editDue(row, id){
+  const t = TASKS.find(x=>x.id===id);
+  if(!t) return;
+  const btn = row.querySelector('.due');
+  const holder = document.createElement('div');
+  holder.className = 'dueedit';
+  holder.innerHTML = '<input type="date" value="'+(t.due||'')+'" aria-label="Due date">';
+  btn.replaceWith(holder);
+  const inp = holder.querySelector('input');
+  const commit = ()=>{
+    t.due = inp.value || undefined;
+    if(!t.due) delete t.due;
+    saveTasks(); renderTasks();
+  };
+  inp.addEventListener('change', commit);
+  inp.addEventListener('blur', commit);
+  inp.focus();
+  if(inp.showPicker){ try{ inp.showPicker(); }catch(e){} }
+}
 function addTask(){
   const inp = $('newTask');
   const text = inp.value.trim();
   if(!text) return;
   const id = TASKS.length ? Math.max(...TASKS.map(t=>t.id))+1 : 1;
-  TASKS.push({id, text, done:false});
+  const task = {id, text, done:false};
+  const due = $('newTaskDue').value;
+  if(due) task.due = due;
+  TASKS.push(task);
   inp.value = '';
+  $('newTaskDue').value = '';
   saveTasks(); renderTasks();
   inp.focus();
 }
