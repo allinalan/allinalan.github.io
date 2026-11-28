@@ -6,7 +6,7 @@
 <title>Alan's Christmas List</title>
 <meta name="description" content="Alan's Christmas wishlist: a desk setup, with photos, prices and links to buy.">
 <meta property="og:title" content="Alan's Christmas List">
-<meta property="og:description" content="7 desk-setup gift ideas with photos, prices and buy links.">
+<meta property="og:description" content="Desk-setup gift ideas with photos, prices and buy links.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -25,7 +25,16 @@
   .stats{display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap}
   .pill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);padding:6px 14px;border-radius:999px;font-size:14px}
   main{max-width:1080px;margin:-28px auto 0;padding:0 16px 48px;position:relative}
-  .controls{display:flex;justify-content:flex-end;margin-bottom:14px}
+  .controls{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{background:#fff;border:1px solid var(--line);color:var(--green);text-decoration:none;font-size:14px;font-weight:500;padding:8px 14px;border-radius:999px}
+  .chip:hover{border-color:var(--green)}
+  html{scroll-behavior:smooth}
+  .cat{padding-top:26px;scroll-margin-top:12px}
+  .cat-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:10px;border-bottom:2px solid var(--line)}
+  .cat-head h2{font-family:Fraunces,Georgia,serif;font-size:28px;margin:0;color:var(--green)}
+  .cat-head p{margin:2px 0 0;color:var(--muted);font-size:15px}
+  .cat-meta{font-size:14px;color:var(--muted);font-weight:500}
   select{font:inherit;font-size:14px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink)}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;
@@ -41,6 +50,8 @@
   .meta{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:10px}
   .price{font-size:24px;font-weight:600;color:var(--green)}
   .was{color:var(--muted);text-decoration:line-through;font-size:14px}
+  .each{color:var(--muted);font-size:14px}
+  .qty{position:absolute;top:12px;right:12px;background:var(--green);color:#fff;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px}
   .note{font-size:13px;color:var(--muted);background:#f4efe5;border-radius:10px;padding:8px 10px}
   .buy{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;background:var(--green);color:#fff;text-decoration:none;
     font-weight:600;padding:12px 14px;border-radius:12px;transition:background .15s}
@@ -53,23 +64,23 @@
 <header>
   <div class="kicker">Christmas 2026</div>
   <h1>Alan's Christmas List</h1>
-  <p class="sub">A desk-setup wishlist. Tap any item to buy it straight from the store.</p>
+  <p class="sub">A premium, minimalist desk setup for work and gaming. Tap any item to buy it straight from the store.</p>
   <div class="stats">
-    <span class="pill">7 gift ideas</span>
-    <span class="pill">$29.99 – $529.99</span>
+    <span class="pill" id="stat-count"></span>
+    <span class="pill" id="stat-range"></span>
     <span class="pill">Prices checked Nov 28</span>
   </div>
 </header>
 
 <main>
   <div class="controls">
-    <select id="sort" aria-label="Sort gifts">
-      <option value="default">Sort: Wishlist order</option>
-      <option value="low">Price: low to high</option>
+    <nav class="chips" id="chips" aria-label="Jump to category"></nav>
+    <select id="sort" aria-label="Sort gifts by price">
       <option value="high">Price: high to low</option>
+      <option value="low">Price: low to high</option>
     </select>
   </div>
-  <div class="grid" id="grid"></div>
+  <div id="sections"></div>
 </main>
 
 <footer>
@@ -82,109 +93,230 @@ const SPEAKER_SVG = `<svg viewBox="0 0 120 80" fill="none" stroke="#1f4d3a" stro
 const ARM_SVG = `<svg viewBox="0 0 120 90" fill="none" stroke="#1f4d3a" stroke-width="3" stroke-linecap="round"><path d="M20 84h30"/><path d="M35 84V60"/><path d="M35 60l30-22"/><path d="M65 38l20 14"/><rect x="82" y="20" width="10" height="56" rx="3" fill="#fff"/><circle cx="35" cy="60" r="4" fill="#fff"/><circle cx="65" cy="38" r="4" fill="#fff"/></svg>`;
 const GIFT_SVG = `<svg viewBox="0 0 100 100" fill="none" stroke="#1f4d3a" stroke-width="3"><rect x="18" y="40" width="64" height="46" rx="4" fill="#fff"/><rect x="12" y="28" width="76" height="14" rx="3" fill="#fff"/><path d="M50 28v58"/><path d="M50 28c-8-14-24-12-20-2 3 6 20 2 20 2zM50 28c8-14 24-12 20-2-3 6-20 2-20 2z"/></svg>`;
 
+const CATS = [
+  { id: "av",   name: "Monitor, Audio & Video",   blurb: "The screen, sound, camera and light." },
+  { id: "desk", name: "Desk Setup & Accessories", blurb: "Mounts and cable management for a clean, standing-desk setup." }
+];
+
+const AMZ = id => `https://m.media-amazon.com/images/I/${encodeURIComponent(id)}._AC_SL800_.jpg`;
+
 const items = [
+  // ---------- Monitor, Audio & Video ----------
   {
+    cat: "av",
     name: "Acer Predator X27 X1 OLED Monitor",
-    price: 529.99,
-    store: "Best Buy",
-    url: "https://www.bestbuy.com/product/acer-predator-x27-x1bmiippruzx-27-gaming-monitor-3840x2160-250nits-240hz-169-0-03ms-black/JJ8V8HL5QS/sku/12634078",
+    price: 529.99, was: 799.99,
+    store: "Newegg",
+    url: "https://www.newegg.com/p/N82E16824011538",
     img: "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/456088bf-27d9-48ee-bc0f-cf3842a55325.png;maxHeight=640;maxWidth=640?format=webp",
     desc: "27-inch 4K OLED screen with deep blacks and very smooth motion (240Hz). The centerpiece of the desk.",
-    note: "Get the 4K X27 X1, not the 1440p X27U. Also on Amazon; Best Buy's price was showing between $529.99 and $647.99, so check before buying.",
-    tag: "Top pick"
+    note: "Get the 4K X27 X1, not the 1440p X27U. Sold out at Newegg right now, which says it will restock. Best Buy only has a marketplace seller at $655.53.",
+    tag: "Restocking"
   },
   {
+    cat: "av",
     name: "Audioengine A2+ Wireless Speakers, White",
     price: 223, was: 299,
-    store: "Audioengine",
-    url: "https://audioengine.com/shop/wirelessspeakers/a2-wireless-computer-speakers/",
-    img: "https://m.media-amazon.com/images/I/61EYPenPc-L._AC_SL1000_.jpg",
-    fallback: SPEAKER_SVG,
+    store: "Amazon",
+    url: "https://www.amazon.com/dp/B07MYW4Q8S",
+    img: AMZ("61EYPenPc-L"),
     desc: "Small powered bookshelf speakers with Bluetooth. Rich sound that fits on a desk.",
-    note: "Please pick the white color on the store page.",
+    note: "Please get the white ones. Same $223 sale price at Audioengine.",
     tag: "On sale"
   },
   {
+    cat: "av",
     name: "Logitech StreamCam",
     price: 94.98, was: 169.99,
-    store: "Logitech",
-    url: "https://www.logitech.com/en-us/shop/p/streamcam",
-    img: "https://resource.logitech.com/w_544,h_466,ar_7:6,c_pad,q_auto,f_auto,dpr_1.0/d_transparent.gif/content/dam/logitech/en/products/webcams/streamcam/gallery/streamcam-gallery-1-graphite.png",
+    store: "Amazon",
+    url: "https://www.amazon.com/dp/B07TZT4Q89",
+    img: AMZ("71-fdSpTk5L"),
     desc: "Full HD 1080p webcam at 60fps with auto-focus. Sharp video for calls, coaching and recording.",
+    note: "Graphite color.",
     tag: "On sale"
   },
   {
+    cat: "av",
+    name: "Audioengine DS1M Speaker Stands, White",
+    price: 39,
+    store: "Amazon",
+    url: "https://www.amazon.com/dp/B0GSC9K26B",
+    img: AMZ("51fja7kr5lL"),
+    desc: "Angled stands that tilt the speakers up toward your ears for clearer sound.",
+    note: "Made for the A2+. Get white to match. White is out of stock at Audioengine, so this links to Amazon."
+  },
+  {
+    cat: "av",
+    name: "Logitech Litra Glow Premium Light",
+    price: 29.99, was: 69.99,
+    store: "Amazon",
+    url: "https://www.amazon.com/dp/B097QZGRCQ",
+    img: AMZ("519wXP-d9DL"),
+    desc: "Soft, flattering light that clips onto the monitor. Makes video calls look professional.",
+    tag: "On sale"
+  },
+
+  // ---------- Desk Setup & Accessories ----------
+  {
+    cat: "desk",
     name: "Ergotron LX Monitor Arm, Matte Black",
     price: 209.69,
     store: "Amazon",
     url: "https://www.amazon.com/dp/B07Q8TJ2KL",
-    img: "https://m.media-amazon.com/images/I/71%2BVZmr4paL._AC_SL1000_.jpg",
-    fallback: ARM_SVG,
+    img: AMZ("71+VZmr4paL"),
+    fallback: "arm",
     desc: "Clamps to the desk and holds the monitor in the air, so it moves up, down and out of the way.",
-    note: "Model 45-241-224. Fits 75 × 75 and 100 × 100 mm VESA mounts."
+    note: "Model 45-241-224. The X27 X1 weighs about 7.8 lb without its stand and uses 75 × 75 mm VESA, inside this arm's 7–25 lb range."
   },
   {
-    name: "Audioengine DS1M Speaker Stands",
-    price: 39,
-    store: "Audioengine",
-    url: "https://audioengine.com/shop/accessories/ds1m-desktop-stands/",
-    img: "https://m.media-amazon.com/images/I/51fja7kr5lL._AC_SL1000_.jpg",
-    desc: "Angled stands that tilt the speakers up toward your ears for clearer sound.",
-    note: "Made for the A2+. Get the white ones to match."
+    cat: "desk",
+    name: "Magnetic Standing-Desk Cable Spine, Black",
+    qty: 2, price: 49.90,
+    store: "Amazon",
+    url: "https://www.amazon.com/dp/B0DGQHQCBY",
+    img: AMZ("715txxyI0aL"),
+    desc: "A flexible chain that carries cords from the floor up to the desk and bends as the desk goes up and down.",
+    note: "Two: one on the left for power, one on the right for Ethernet. 133 cm (52 in.) long, links can be removed to shorten. Magnets grip the desk's steel legs, so no drilling."
   },
   {
-    name: "Logitech Litra Glow Light",
-    price: 29.99, was: 69.99,
-    store: "Logitech",
-    url: "https://www.logitech.com/en-us/shop/p/litra-glow",
-    img: "https://resource.logitech.com/w_544,h_466,ar_7:6,c_pad,q_auto,f_auto,dpr_1.0/d_transparent.gif/content/dam/logitech/en/products/lighting/litra-glow/gallery/litra-glow-streaming-light-front-view-graphite.png",
-    desc: "Soft, flattering light that clips onto the monitor. Makes video calls look professional.",
-    tag: "On sale"
+    cat: "desk",
+    name: "VIVO Laptop Arm, Black",
+    price: 39.99,
+    store: "Amazon",
+    url: "https://www.amazon.com/dp/B00CM9NG1W",
+    img: AMZ("61q3PbKoS0L"),
+    desc: "Clamp-on arm with a vented tray that holds the laptop beside the monitor at eye level.",
+    note: "The 14 × 11.8 in. tray fits a 14-inch MacBook Pro with room to spare, and the vents keep it cool. Clamps desks up to 3.4 in. thick and moves with the desk."
   },
   {
-    name: "VIVO 17\" Under-Desk Cable Tray",
+    cat: "desk",
+    name: "VIVO Steel Clamp Reinforcement Plate, Black",
+    qty: 2, price: 19.99,
+    store: "Amazon",
+    url: "https://www.amazon.com/dp/B07NNVJHRY",
+    img: AMZ("71DF1EXaYWL"),
+    desc: "A steel plate that goes under a clamp and spreads the weight so the desktop doesn't crack or dent.",
+    note: "Two: one under the Ergotron arm's clamp, one under the laptop arm's clamp."
+  },
+  {
+    cat: "desk",
+    name: "VIVO 17\" Under-Desk Cable Tray, Black",
     price: 29.99,
     store: "Walmart",
     url: "https://www.walmart.com/ip/131738133",
     img: "https://i5.walmartimages.com/seo/VIVO-Black-Under-Desk-17-Cable-Management-Tray-Wire-Organizer-Cord-Holder_0d12ce3b-e818-4531-a2d6-a0c6f6c0f439.457d762da9b6f25aedd3a7f648a6994f.jpeg?odnHeight=640&odnWidth=640&odnBg=FFFFFF",
-    desc: "Black metal tray that mounts under the desk to hide cords and the power strip."
+    desc: "Black metal tray that mounts under the desk to hide cords and the power strip.",
+    note: "Goes on the left side, where the outlet is. It screws to the desk, so it rises with it."
+  },
+  {
+    cat: "desk",
+    name: "Under-Desk PS5 Mount, Black",
+    price: 25.99,
+    store: "Amazon",
+    url: "https://www.amazon.com/dp/B0B3N8B4CP",
+    img: AMZ("61B2SiHUuKL"),
+    desc: "A metal bracket that holds the PlayStation 5 under the desk, out of sight.",
+    note: "Fits the original 2020 PS5 (disc or digital). The open frame leaves the air vents clear. Leave a few inches behind the console so hot air can get out."
+  },
+  {
+    cat: "desk",
+    name: "PowerA Twin DualSense Charging Station",
+    price: 20.37,
+    store: "Amazon",
+    url: "https://www.amazon.com/dp/B09B1XX1PN",
+    img: AMZ("61E4bTm1QZL"),
+    desc: "Charges two PS5 controllers at once. Just drop them in.",
+    note: "Officially licensed by Sony. Sony's own charging station is unavailable on Amazon and Best Buy right now."
+  },
+  {
+    cat: "desk",
+    name: "TotalMount Under-Desk Mac mini Mount",
+    price: 19.99,
+    store: "Amazon",
+    url: "https://www.amazon.com/dp/B0GJ6RMX9M",
+    img: AMZ("71aKj0AJbML"),
+    desc: "Holds the Mac mini under the desk so it takes up no desk space.",
+    note: "Made for the 2024 and newer M4 Mac mini. It has no metal, so it won't block Wi-Fi, and built-in vent channels help it stay cool."
+  },
+  {
+    cat: "desk",
+    name: "Elevation Lab Anchor Headphone Hook, Black",
+    price: 11.24,
+    store: "Amazon",
+    url: "https://www.amazon.com/dp/B00P31BMHG",
+    img: AMZ("51NlBfG5biL"),
+    desc: "A small silicone hook that sticks under the desk and holds headphones out of the way.",
+    note: "Holds two headsets. 3M adhesive needs a smooth, finished surface."
+  },
+  {
+    cat: "desk",
+    name: "XHF Adhesive Cable Clips, Black (50 pack)",
+    price: 7.59,
+    store: "Amazon",
+    url: "https://www.amazon.com/dp/B0D4DP6JJX",
+    img: AMZ("61xHcTUm6tL"),
+    desc: "Stick-on clips that hold cables neatly along the underside of the desk.",
+    note: "Sized for Ethernet, USB and power cords."
   }
 ];
 
-const fmt = n => n.toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: n % 1 ? 2 : 0 });
+const fmt = n => n.toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2 });
+const FALLBACKS = { arm: ARM_SVG, speaker: SPEAKER_SVG };
+const lineTotal = it => Math.round(it.price * (it.qty || 1) * 100) / 100;
 
 function photoHTML(it){
-  const tag = it.tag ? `<span class="tag">${it.tag}</span>` : "";
-  if (!it.img) return `<div class="photo">${tag}${it.fallback || GIFT_SVG}</div>`;
-  return `<div class="photo">${tag}<img src="${it.img}" alt="${it.name}" loading="lazy" referrerpolicy="no-referrer"
-    onerror="this.replaceWith(Object.assign(document.createElement('div'),{innerHTML:${JSON.stringify(it.fallback || GIFT_SVG).replace(/"/g,'&quot;')}}).firstChild)"></div>`;
+  const fb = FALLBACKS[it.fallback] || GIFT_SVG;
+  const tags = (it.tag ? `<span class="tag">${it.tag}</span>` : "") + (it.qty > 1 ? `<span class="qty">Qty ${it.qty}</span>` : "");
+  if (!it.img) return `<div class="photo">${tags}${fb}</div>`;
+  return `<div class="photo">${tags}<img src="${it.img}" alt="${it.name}" loading="lazy" referrerpolicy="no-referrer"
+    onerror="this.replaceWith(Object.assign(document.createElement('div'),{innerHTML:${JSON.stringify(fb).replace(/"/g,'&quot;')}}).firstChild)"></div>`;
 }
 
-function render(list){
-  document.getElementById("grid").innerHTML = list.map(it => `
+function cardHTML(it){
+  const multi = it.qty > 1;
+  return `
     <article class="card">
       <a href="${it.url}" target="_blank" rel="noopener" aria-label="${it.name}" style="display:block">${photoHTML(it)}</a>
       <div class="body">
-        <h2 class="name">${it.name}</h2>
+        <h3 class="name">${it.name}</h3>
         <p class="desc">${it.desc}</p>
         ${it.note ? `<div class="note">${it.note}</div>` : ""}
         <div class="meta">
-          <span class="price">${fmt(it.price)}</span>
-          ${it.was ? `<span class="was">${fmt(it.was)}</span>` : ""}
+          <span class="price">${fmt(lineTotal(it))}</span>
+          ${multi ? `<span class="each">${it.qty} × ${fmt(it.price)}</span>` : ""}
+          ${it.was && !multi ? `<span class="was">${fmt(it.was)}</span>` : ""}
         </div>
-        <a class="buy" href="${it.url}" target="_blank" rel="noopener">Buy at ${it.store} <small>↗</small></a>
+        <a class="buy" href="${it.url}" target="_blank" rel="noopener">Buy at ${it.store}${multi ? ` (get ${it.qty})` : ""} <small>↗</small></a>
       </div>
-    </article>`).join("");
+    </article>`;
 }
 
-document.getElementById("sort").addEventListener("change", e => {
-  const v = e.target.value;
-  const list = [...items];
-  if (v === "low") list.sort((a,b) => a.price - b.price);
-  if (v === "high") list.sort((a,b) => b.price - a.price);
-  render(list);
-});
-render(items);
+function render(){
+  const dir = document.getElementById("sort").value === "low" ? 1 : -1;
+  document.getElementById("sections").innerHTML = CATS.map(c => {
+    const list = items.filter(it => it.cat === c.id).sort((a,b) => dir * (lineTotal(a) - lineTotal(b)));
+    const sub = list.reduce((s,it) => s + lineTotal(it), 0);
+    return `
+      <section class="cat" id="${c.id}">
+        <div class="cat-head">
+          <div><h2>${c.name}</h2><p>${c.blurb}</p></div>
+          <span class="cat-meta">${list.length} items · ${fmt(sub)}</span>
+        </div>
+        <div class="grid">${list.map(cardHTML).join("")}</div>
+      </section>`;
+  }).join("");
+}
+
+// header stats
+(() => {
+  const totals = items.map(lineTotal);
+  document.getElementById("stat-count").textContent = `${items.length} gift ideas`;
+  document.getElementById("stat-range").textContent = `${fmt(Math.min(...totals))} – ${fmt(Math.max(...totals))}`;
+  document.getElementById("chips").innerHTML = CATS.map(c => `<a class="chip" href="#${c.id}">${c.name}</a>`).join("");
+})();
+
+document.getElementById("sort").addEventListener("change", render);
+render();
 </script>
 </body>
 </html>
