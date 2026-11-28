@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alan's Christmas List</title>
+<meta name="description" content="Alan's Christmas wishlist: a desk setup, with photos, prices and links to buy.">
+<meta property="og:title" content="Alan's Christmas List">
+<meta property="og:description" content="7 desk-setup gift ideas with photos, prices and buy links.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f7f3ec; --card:#ffffff; --ink:#1f2a24; --muted:#6b736d;
+    --green:#1f4d3a; --green-2:#2e6b52; --red:#b3322b; --gold:#c89b3c; --line:#e7e0d4;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,sans-serif;line-height:1.5}
+  header{background:var(--green);color:#fff;padding:48px 20px 64px;text-align:center;position:relative;overflow:hidden}
+  header::after{content:"";position:absolute;inset:auto 0 0 0;height:10px;
+    background:repeating-linear-gradient(90deg,var(--red) 0 24px,#fff 24px 48px)}
+  .kicker{letter-spacing:.18em;text-transform:uppercase;font-size:12px;color:var(--gold);font-weight:600}
+  h1{font-family:Fraunces,Georgia,serif;font-size:clamp(34px,7vw,56px);margin:8px 0 10px;line-height:1.05}
+  .sub{max-width:520px;margin:0 auto;color:#d8e6dd;font-size:16px}
+  .stats{display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap}
+  .pill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);padding:6px 14px;border-radius:999px;font-size:14px}
+  main{max-width:1080px;margin:-28px auto 0;padding:0 16px 48px;position:relative}
+  .controls{display:flex;justify-content:flex-end;margin-bottom:14px}
+  select{font:inherit;font-size:14px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;
+    box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(31,77,58,.06);transition:transform .2s ease, box-shadow .2s ease}
+  .card:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(0,0,0,.05),0 14px 32px rgba(31,77,58,.12)}
+  .photo{aspect-ratio:4/3;background:#fbfaf7;display:flex;align-items:center;justify-content:center;padding:18px;border-bottom:1px solid var(--line);position:relative}
+  .photo img{max-width:100%;max-height:100%;object-fit:contain}
+  .photo svg{width:62%;height:auto;opacity:.9}
+  .tag{position:absolute;top:12px;left:12px;background:var(--red);color:#fff;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px}
+  .body{padding:18px 18px 20px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .name{font-family:Fraunces,Georgia,serif;font-size:21px;line-height:1.2;margin:0}
+  .desc{color:var(--muted);font-size:15px;margin:0}
+  .meta{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:10px}
+  .price{font-size:24px;font-weight:600;color:var(--green)}
+  .was{color:var(--muted);text-decoration:line-through;font-size:14px}
+  .note{font-size:13px;color:var(--muted);background:#f4efe5;border-radius:10px;padding:8px 10px}
+  .buy{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;background:var(--green);color:#fff;text-decoration:none;
+    font-weight:600;padding:12px 14px;border-radius:12px;transition:background .15s}
+  .buy:hover{background:var(--green-2)}
+  .buy small{font-weight:500;opacity:.8}
+  footer{text-align:center;color:var(--muted);font-size:13px;padding:0 20px 40px;max-width:640px;margin:0 auto}
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">Christmas 2026</div>
+  <h1>Alan's Christmas List</h1>
+  <p class="sub">A desk-setup wishlist. Tap any item to buy it straight from the store.</p>
+  <div class="stats">
+    <span class="pill">7 gift ideas</span>
+    <span class="pill">$29.99 – $529.99</span>
+    <span class="pill">Prices checked Nov 28</span>
+  </div>
+</header>
+
+<main>
+  <div class="controls">
+    <select id="sort" aria-label="Sort gifts">
+      <option value="default">Sort: Wishlist order</option>
+      <option value="low">Price: low to high</option>
+      <option value="high">Price: high to low</option>
+    </select>
+  </div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<footer>
+  Prices change often, especially around the holidays, so the store page has the final price.
+  Buying something? Give the family a heads-up so nobody doubles up.
+</footer>
+
+<script>
+const SPEAKER_SVG = `<svg viewBox="0 0 120 80" fill="none" stroke="#1f4d3a" stroke-width="2.5"><rect x="12" y="10" width="38" height="60" rx="5" fill="#fff"/><circle cx="31" cy="27" r="7"/><circle cx="31" cy="51" r="12"/><circle cx="31" cy="51" r="4"/><rect x="70" y="10" width="38" height="60" rx="5" fill="#fff"/><circle cx="89" cy="27" r="7"/><circle cx="89" cy="51" r="12"/><circle cx="89" cy="51" r="4"/></svg>`;
+const ARM_SVG = `<svg viewBox="0 0 120 90" fill="none" stroke="#1f4d3a" stroke-width="3" stroke-linecap="round"><path d="M20 84h30"/><path d="M35 84V60"/><path d="M35 60l30-22"/><path d="M65 38l20 14"/><rect x="82" y="20" width="10" height="56" rx="3" fill="#fff"/><circle cx="35" cy="60" r="4" fill="#fff"/><circle cx="65" cy="38" r="4" fill="#fff"/></svg>`;
+const GIFT_SVG = `<svg viewBox="0 0 100 100" fill="none" stroke="#1f4d3a" stroke-width="3"><rect x="18" y="40" width="64" height="46" rx="4" fill="#fff"/><rect x="12" y="28" width="76" height="14" rx="3" fill="#fff"/><path d="M50 28v58"/><path d="M50 28c-8-14-24-12-20-2 3 6 20 2 20 2zM50 28c8-14 24-12 20-2-3 6-20 2-20 2z"/></svg>`;
+
+const items = [
+  {
+    name: "Acer Predator X27 X1 OLED Monitor",
+    price: 529.99,
+    store: "Best Buy",
+    url: "https://www.bestbuy.com/product/acer-predator-x27-x1bmiippruzx-27-gaming-monitor-3840x2160-250nits-240hz-169-0-03ms-black/JJ8V8HL5QS/sku/12634078",
+    img: "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/456088bf-27d9-48ee-bc0f-cf3842a55325.png;maxHeight=640;maxWidth=640?format=webp",
+    desc: "27-inch 4K OLED screen with deep blacks and very smooth motion (240Hz). The centerpiece of the desk.",
+    note: "Get the 4K X27 X1, not the 1440p X27U. Also on Amazon; Best Buy's price was showing between $529.99 and $647.99, so check before buying.",
+    tag: "Top pick"
+  },
+  {
+    name: "Audioengine A2+ Wireless Speakers, White",
+    price: 223, was: 299,
+    store: "Amazon",
+    url: "https://www.amazon.com/s?k=Audioengine+A2%2B+wireless+speakers+white",
+    fallback: SPEAKER_SVG,
+    desc: "Small powered bookshelf speakers with Bluetooth. Rich sound that fits on a desk.",
+    note: "Please get the white ones. They were $223 on sale at Audioengine (normally $299)."
+  },
+  {
+    name: "Logitech StreamCam",
+    price: 94.98, was: 169.99,
+    store: "Logitech",
+    url: "https://www.logitech.com/en-us/shop/p/streamcam",
+    img: "https://resource.logitech.com/w_544,h_466,ar_7:6,c_pad,q_auto,f_auto,dpr_1.0/d_transparent.gif/content/dam/logitech/en/products/webcams/streamcam/gallery/streamcam-gallery-1-graphite.png",
+    desc: "Full HD 1080p webcam at 60fps with auto-focus. Sharp video for calls, coaching and recording.",
+    tag: "On sale"
+  },
+  {
+    name: "Ergotron LX Monitor Arm, Matte Black",
+    price: 224.91,
+    store: "Newegg",
+    url: "https://www.newegg.com/black-ergotron-45-241-224-mount/p/1B9-00DU-00011",
+    fallback: ARM_SVG,
+    desc: "Clamps to the desk and holds the monitor in the air, so it moves up, down and out of the way.",
+    note: "Model 45-241-224. Fits 75 × 75 and 100 × 100 mm VESA mounts."
+  },
+  {
+    name: "Audioengine DS1M Speaker Stands",
+    price: 39,
+    store: "Audioengine",
+    url: "https://audioengine.com/shop/accessories/ds1m-desktop-stands/",
+    img: "https://audioengine.com/wp-content/uploads/2026/06/DS1M-White-1.jpg",
+    desc: "Angled stands that tilt the speakers up toward your ears for clearer sound.",
+    note: "Made for the A2+. Get the white ones to match."
+  },
+  {
+    name: "Logitech Litra Glow Light",
+    price: 29.99, was: 69.99,
+    store: "Logitech",
+    url: "https://www.logitech.com/en-us/shop/p/litra-glow",
+    img: "https://resource.logitech.com/w_544,h_466,ar_7:6,c_pad,q_auto,f_auto,dpr_1.0/d_transparent.gif/content/dam/logitech/en/products/lighting/litra-glow/gallery/litra-glow-streaming-light-front-view-graphite.png",
+    desc: "Soft, flattering light that clips onto the monitor. Makes video calls look professional.",
+    tag: "On sale"
+  },
+  {
+    name: "VIVO 17\" Under-Desk Cable Tray",
+    price: 29.99,
+    store: "Walmart",
+    url: "https://www.walmart.com/ip/131738133",
+    img: "https://i5.walmartimages.com/seo/VIVO-Black-Under-Desk-17-Cable-Management-Tray-Wire-Organizer-Cord-Holder_0d12ce3b-e818-4531-a2d6-a0c6f6c0f439.457d762da9b6f25aedd3a7f648a6994f.jpeg?odnHeight=640&odnWidth=640&odnBg=FFFFFF",
+    desc: "Black metal tray that mounts under the desk to hide cords and the power strip."
+  }
+];
+
+const fmt = n => n.toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: n % 1 ? 2 : 0 });
+
+function photoHTML(it){
+  const tag = it.tag ? `<span class="tag">${it.tag}</span>` : "";
+  if (!it.img) return `<div class="photo">${tag}${it.fallback || GIFT_SVG}</div>`;
+  return `<div class="photo">${tag}<img src="${it.img}" alt="${it.name}" loading="lazy" referrerpolicy="no-referrer"
+    onerror="this.replaceWith(Object.assign(document.createElement('div'),{innerHTML:${JSON.stringify(it.fallback || GIFT_SVG).replace(/"/g,'&quot;')}}).firstChild)"></div>`;
+}
+
+function render(list){
+  document.getElementById("grid").innerHTML = list.map(it => `
+    <article class="card">
+      <a href="${it.url}" target="_blank" rel="noopener" aria-label="${it.name}" style="display:block">${photoHTML(it)}</a>
+      <div class="body">
+        <h2 class="name">${it.name}</h2>
+        <p class="desc">${it.desc}</p>
+        ${it.note ? `<div class="note">${it.note}</div>` : ""}
+        <div class="meta">
+          <span class="price">${fmt(it.price)}</span>
+          ${it.was ? `<span class="was">${fmt(it.was)}</span>` : ""}
+        </div>
+        <a class="buy" href="${it.url}" target="_blank" rel="noopener">Buy at ${it.store} <small>↗</small></a>
+      </div>
+    </article>`).join("");
+}
+
+document.getElementById("sort").addEventListener("change", e => {
+  const v = e.target.value;
+  const list = [...items];
+  if (v === "low") list.sort((a,b) => a.price - b.price);
+  if (v === "high") list.sort((a,b) => b.price - a.price);
+  render(list);
+});
+render(items);
+</script>
+</body>
+</html>
