@@ -1,1 +1,75 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="refresh" content="0; url=/push26/"><title>All in Alan</title></head><body><a href="/push26/">PUSH '26 tracker</a></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All In Alan</title>
+<meta name="description" content="Alan Hernandez: the Rising Sun Events Team, All In Automation and Sharp Ninja Academy.">
+<meta name="color-scheme" content="light dark">
+<style>
+  :root{
+    --bg:#f6f4ef; --card:#ffffff; --ink:#1c1b19; --mut:#6b665d; --line:#e4dfd4;
+    --accent:#c2410c; --accent-soft:#fdeee5;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#141311; --card:#1d1c19; --ink:#f2efe8; --mut:#a39d91; --line:#2e2c27;
+      --accent:#fb923c; --accent-soft:#2a1d14; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  main{max-width:760px;margin:0 auto;padding:64px 20px 48px}
+  .eyebrow{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+  h1{font-size:40px;line-height:1.1;letter-spacing:-.02em;margin:0 0 12px}
+  .lede{font-size:18px;color:var(--mut);margin:0 0 40px;max-width:560px}
+  .doors{display:grid;gap:14px}
+  .door{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:22px 22px 20px;color:inherit;text-decoration:none;transition:border-color .15s, transform .15s}
+  a.door:hover,a.door:focus-visible{border-color:var(--accent);transform:translateY(-1px)}
+  .door h2{font-size:20px;margin:0 0 4px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .door h2 .go{font-size:14px;font-weight:600;color:var(--accent);white-space:nowrap}
+  .door p{margin:0;color:var(--mut)}
+  .door .tag{display:inline-block;font-size:12px;font-weight:600;color:var(--accent);background:var(--accent-soft);
+    border-radius:999px;padding:2px 10px;margin-bottom:10px}
+  .links{margin:12px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+  .links a{display:inline-block;font-size:14px;font-weight:600;color:var(--accent);text-decoration:none;
+    border:1px solid var(--line);border-radius:999px;padding:5px 12px}
+  .links a:hover,.links a:focus-visible{border-color:var(--accent)}
+  footer{max-width:760px;margin:0 auto;padding:0 20px 48px;font-size:13px;color:var(--mut)}
+  @media (max-width:520px){ main{padding-top:40px} h1{font-size:32px} .lede{font-size:16px} }
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">Alan Hernandez</p>
+  <h1>All In Alan</h1>
+  <p class="lede">Three things I run. Pick the one you came for.</p>
+
+  <div class="doors">
+    <a class="door" href="https://www.risingsunevents.net">
+      <span class="tag">CUTCO · Rising Sun Division</span>
+      <h2>Rising Sun Events Team <span class="go">Open →</span></h2>
+      <p>The events team's home: shows, important dates, how to join, and every team tool.</p>
+    </a>
+
+    <a class="door" href="https://allinautomation.com">
+      <span class="tag">Software for events teams</span>
+      <h2>All In Automation <span class="go">Open →</span></h2>
+      <p>Automation software for events teams: a coordinator portal, scheduling and stats agents, and team texting.</p>
+    </a>
+
+    <div class="door">
+      <span class="tag">Coaching</span>
+      <h2>Sharp Ninja Academy</h2>
+      <p>Coaching for CUTCO reps. Mentees: your dashboard is the personal link your coach sent you.</p>
+      <ul class="links">
+        <li><a href="https://allinalan.github.io/sna-sale-promo/">Sale Promo Planner</a></li>
+        <li><a href="https://allinalan.github.io/sna-design-your-life/">Design Your Life Worksheet</a></li>
+      </ul>
+    </div>
+  </div>
+</main>
+<footer>All In Alan · Scottsdale, Arizona</footer>
+</body>
+</html>
